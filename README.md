@@ -1,58 +1,34 @@
 # XStrings 2.0.0 · SS - Roxii
 
-Un bstrings mejorado para DFIR y ScreenShare: CLI a color para Windows, en un solo `XStrings.cpp`.
-https://github.com/al4arox
+`XStrings.exe -h` muestra la ayuda.
 
-## Compilar
+| Parámetro | Qué hace |
+|---|---|
+| `-f <archivo>` / `-d <carpeta>` | Strings ASCII y UTF-16 |
+| `--ls <texto>` / `--lr <regex>` | Filtrar |
+| `-m <n>` / `-x <n>` | Longitud mínima (3) / máxima |
+| `-a` / `-u` / `--off` | Solo ASCII / solo UTF-16 / mostrar offset |
+| `--paths <path.txt>` | Analiza cada ruta (hash, PE, imports, strings) |
+| `--ha` | Con `--paths`: consulta los sospechosos en Hybrid Analysis |
+| `--hash <archivo\|sha256>` | Consulta un hash |
+| `--key <apikey>` | Guarda la API key en `ha_key.txt` |
+| `--web` | Abre hybrid-analysis.com |
+| `--ps` | Lista procesos |
+| `--pid <n>` / `--proc <nombre>` / `--all` | Escanea procesos; vuelca a `dumps\` |
+| `--view <archivo>` / `--hex <archivo>` | Visor interactivo (`Esc` para salir) |
+| `--bam` | Rutas de la BAM con fecha |
+| `-o <archivo>` | Guarda el resultado sin colores (strings, análisis, procesos, BAM) |
 
-Pon `XStrings.cpp` y `compilar.ps1` en la misma carpeta:
+## Ejemplos
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\compilar.ps1
-```
+    XStrings.exe -f SYSTEM --lr "\\Device\\HarddiskVolume[0-9]\\.+"
+    XStrings.exe --paths path.txt --ha -o informe.txt
+    XStrings.exe --proc javaw.exe
+    XStrings.exe --view dumps\1234_fecha\archivo.bin
 
-Requiere `g++` (MinGW-w64) o `cl` (Visual Studio) en el PATH, y Windows 7 o superior. Ejecuta `XStrings.exe` **como administrador**.
-
-## Menú
-
-### [1] Strings with Hybrid Analysis
-Lee un `path.txt` (rutas normales, `\Device\HarddiskVolumeN\...` o líneas con texto extra), analiza cada archivo y los ordena por sospecha.
-
-- **Revisa:** SHA-256, entropía, datos PE, imports (inyección, hooks, input, drivers, anti-debug), packers, strings (webhooks, Telegram, PowerShell codificado, hosts de descarga, palabras de cheats), doble extensión, carpeta de origen y archivos ya borrados.
-- **Veredictos:** `HIGH`, `SUSPICIOUS`, `LOW`, `OK`, `MISSING`, `UNKNOWN`, `ERROR`.
-- **Teclas:** `Enter` informe, `h` consultar Hybrid Analysis, `w` abrir en la web, `d` dump del archivo, `e` exportar CSV.
-
-### [2] Dump View
-Abre `.txt`, `.reg`, `.bin` y otros archivos. Escribe `bam` para leer la BAM en vivo, con fechas y rutas completas.
-
-- **Texto:** colorea rutas, claves de registro, URLs, fechas y direcciones. `/` buscar, `n`/`N` siguiente/anterior, `g` ir a línea, flechas izquierda/derecha para desplazar.
-- **Hex:** `g` ir a offset, `/` buscar texto o bytes (`x:4D5A90`), `n` siguiente, `s` ver strings ASCII y UTF-16.
-
-### [3] Analizar proceso
-Lista los procesos con su PID, PPID y ruta.
-
-- **Teclas:** `Enter` escanear, `a` escanear todos. En los hallazgos, `Enter` abre el dump.
-- **Detecta:** PE inyectados, imágenes reemplazadas (hollowing), módulos no listados, cabeceras alteradas, parches y hooks en el código, y memoria ejecutable privada (posible shellcode).
-- **Salida:** `dumps\<pid>_<fecha>\` con los volcados y `report.txt`.
-
-### [4] Hybrid Analysis
-Abre https://hybrid-analysis.com/ en el navegador.
-
-## Controles generales
-
-Flechas, `PgUp`/`PgDn`, `Inicio`/`Fin` para moverte. En las tablas, `/` filtra (`-palabra` excluye). `Esc` vuelve atrás.
-
-## Configuración
-
-- **API key:** variable `HA_API_KEY` o archivo `ha_key.txt` (si falta, la pide). No compartas ni subas ese archivo.
-- **Palabras propias:** `keywords.txt`, una por línea; `#` para comentarios.
-- **Privacidad:** a Hybrid Analysis solo se consulta el hash; no se suben archivos.
-
-## Limitaciones
-
-- Un hallazgo es algo que revisar, **no una prueba** de cheat.
-- Java, .NET, navegadores, overlays y antivirus pueden dar falsos positivos.
-- La firma digital solo se comprueba como presente o no dentro del archivo; no se valida.
-- No sustituye a pe-sieve: no analiza hooks de IAT ni reconstruye importaciones.
-- Los procesos protegidos no se pueden leer.
-
+## Notas
+- Ejecuta como administrador para `--bam` y los escaneos.
+- A Hybrid Analysis solo se consulta el hash; no se suben archivos. No compartas `ha_key.txt`.
+- Palabras propias para `--paths`: `keywords.txt`, una por línea.
+- Un hallazgo es algo que revisar, no una prueba. Java, .NET, overlays y antivirus dan falsos positivos.
+- No sustituye a pe-sieve (sin análisis de IAT ni reconstrucción de importaciones).
